@@ -73,7 +73,1663 @@ const editorialSynopses={
   "dnd-monsters-2014": "Bestiário da quinta edição original de Dungeons & Dragons. Apresenta criaturas de fantasia, mortos-vivos, dragões e outros adversários com descrições, estatísticas e habilidades para preparar encontros. Este volume segue as regras da edição de 2014.",
   "amy-manhwa": "Bibi é apaixonada por Peter e fica incomodada ao vê-lo conversando com Amy. Um convite com segundas intenções acaba se transformando em uma aproximação inesperada entre as duas garotas. O manhwa de UNNI combina romance yuri, humor, drama e suspense psicológico ao explorar afeto, inseguranças e relações complicadas."
 };
-function enrich(b){const c=collections[b.collection]||{};const shared={work:c.work,originalTitle:c.originalTitle,workAuthor:c.workAuthor,genres:c.genres||[],system:c.system,mechanics:c.mechanics};return {...shared,...(details[b.id]?{publisher:c.publisher,editionPublisher:c.editionPublisher,...details[b.id],...readingDetails[b.id]}:{}),...b,...(editorialSynopses[b.id]?{description:editorialSynopses[b.id],descriptionSource:'Sinopse editorial do MyBookLite, baseada nas informações da obra.'}:{})}}
+const rpgReferenceToc={
+  "t20-jda": [
+    [
+      "Prefácio",
+      4
+    ],
+    [
+      "Introdução",
+      6
+    ],
+    [
+      "Construção de Personagem",
+      14
+    ],
+    [
+      "Atributos Básicos",
+      17
+    ],
+    [
+      "Raças",
+      18
+    ],
+    [
+      "Classes",
+      32
+    ],
+    [
+      "Origens",
+      85
+    ],
+    [
+      "Deuses",
+      96
+    ],
+    [
+      "Perícias & Poderes",
+      112
+    ],
+    [
+      "Perícias",
+      114
+    ],
+    [
+      "Poderes Gerais",
+      124
+    ],
+    [
+      "Equipamento",
+      138
+    ],
+    [
+      "Armas",
+      142
+    ],
+    [
+      "Armaduras & Escudos",
+      152
+    ],
+    [
+      "Itens Gerais",
+      155
+    ],
+    [
+      "Itens Superiores",
+      164
+    ],
+    [
+      "Magia",
+      168
+    ],
+    [
+      "Lista de Magias Arcanas",
+      174
+    ],
+    [
+      "Lista de Magias Divinas",
+      176
+    ],
+    [
+      "Descrição das Magias",
+      178
+    ],
+    [
+      "Jogando",
+      212
+    ],
+    [
+      "Regras do Jogo",
+      220
+    ],
+    [
+      "Combate",
+      230
+    ],
+    [
+      "O Mestre",
+      240
+    ],
+    [
+      "Ambientes de Aventura",
+      263
+    ],
+    [
+      "Ameaças",
+      280
+    ],
+    [
+      "Perigos",
+      317
+    ],
+    [
+      "Recompensas",
+      324
+    ],
+    [
+      "Itens Mágicos",
+      333
+    ],
+    [
+      "Mundo de Arton",
+      350
+    ],
+    [
+      "Lista de Condições",
+      394
+    ],
+    [
+      "Índice Remissivo",
+      396
+    ],
+    [
+      "Ficha de Personagem",
+      400
+    ]
+  ],
+  "op-basic": [
+    [
+      "Introdução",
+      6
+    ],
+    [
+      "Criação de Personagem",
+      12
+    ],
+    [
+      "Atributos",
+      14
+    ],
+    [
+      "Origens",
+      16
+    ],
+    [
+      "Classes",
+      22
+    ],
+    [
+      "Combatente",
+      24
+    ],
+    [
+      "Especialista",
+      28
+    ],
+    [
+      "Ocultista",
+      32
+    ],
+    [
+      "Perícias",
+      38
+    ],
+    [
+      "Equipamento",
+      50
+    ],
+    [
+      "Armas",
+      54
+    ],
+    [
+      "Proteções",
+      62
+    ],
+    [
+      "Regras",
+      68
+    ],
+    [
+      "Testes & Habilidades",
+      75
+    ],
+    [
+      "Investigação",
+      79
+    ],
+    [
+      "Combate",
+      82
+    ],
+    [
+      "Interlúdio",
+      92
+    ],
+    [
+      "O Outro Lado",
+      94
+    ],
+    [
+      "Entidades do Outro Lado",
+      98
+    ],
+    [
+      "Sanidade",
+      111
+    ],
+    [
+      "Poderes Paranormais",
+      114
+    ],
+    [
+      "Rituais",
+      117
+    ],
+    [
+      "Lista de Rituais",
+      122
+    ],
+    [
+      "Itens Amaldiçoados",
+      144
+    ],
+    [
+      "O Mestre",
+      152
+    ],
+    [
+      "Ameaças",
+      176
+    ],
+    [
+      "Criaturas de Sangue",
+      182
+    ],
+    [
+      "Criaturas de Morte",
+      208
+    ],
+    [
+      "Criaturas de Conhecimento",
+      232
+    ],
+    [
+      "Criaturas de Energia",
+      254
+    ],
+    [
+      "Ameaças da Realidade",
+      282
+    ],
+    [
+      "Perigos",
+      290
+    ],
+    [
+      "O Mundo de Ordem Paranormal",
+      294
+    ],
+    [
+      "Apêndice",
+      310
+    ],
+    [
+      "Índice Remissivo",
+      314
+    ],
+    [
+      "Ficha de Personagem",
+      319
+    ]
+  ],
+  "op-horror": [
+    [
+      "Prefácio",
+      4
+    ],
+    [
+      "Sobreviventes",
+      6
+    ],
+    [
+      "Novas Origens",
+      7
+    ],
+    [
+      "O Combatente Sobrevivente",
+      14
+    ],
+    [
+      "O Especialista Sobrevivente",
+      22
+    ],
+    [
+      "O Ocultista Sobrevivente",
+      26
+    ],
+    [
+      "O Sobrevivente",
+      30
+    ],
+    [
+      "Poderes Gerais",
+      33
+    ],
+    [
+      "Equipamentos",
+      37
+    ],
+    [
+      "Poderes Paranormais",
+      46
+    ],
+    [
+      "Novos Rituais",
+      48
+    ],
+    [
+      "Novos Itens Amaldiçoados",
+      57
+    ],
+    [
+      "O Horror",
+      62
+    ],
+    [
+      "Mestrando Terror",
+      63
+    ],
+    [
+      "Novas Regras",
+      81
+    ],
+    [
+      "Medo em Jogo",
+      87
+    ],
+    [
+      "Perseguições",
+      90
+    ],
+    [
+      "Furtividade",
+      92
+    ],
+    [
+      "Novas Regras Opcionais",
+      98
+    ],
+    [
+      "NEX & Experiência",
+      98
+    ],
+    [
+      "Combate Narrativo",
+      119
+    ],
+    [
+      "Novas Ameaças",
+      124
+    ],
+    [
+      "Novas Ameaças da Realidade",
+      158
+    ],
+    [
+      "Missões",
+      166
+    ],
+    [
+      "Noite de Compras",
+      168
+    ],
+    [
+      "O Terminal",
+      194
+    ],
+    [
+      "Apêndices",
+      222
+    ]
+  ],
+  "op-vendeta": [
+    [
+      "Introdução",
+      4
+    ],
+    [
+      "Sessão Zero",
+      6
+    ],
+    [
+      "Guia da Série",
+      8
+    ],
+    [
+      "Fumaça Púrpura",
+      14
+    ],
+    [
+      "A Canção do Mar",
+      34
+    ],
+    [
+      "Distúrbio Selvagem",
+      66
+    ],
+    [
+      "Insanidade",
+      118
+    ]
+  ],
+  "op-vendeta2": [
+    [
+      "Introdução",
+      4
+    ],
+    [
+      "Guia da Série",
+      6
+    ],
+    [
+      "Perseguição Mortal",
+      8
+    ],
+    [
+      "Herança Perversa",
+      44
+    ],
+    [
+      "Vingança Final",
+      120
+    ]
+  ],
+  "t20-ameacas": [
+    [
+      "Introdução",
+      6
+    ],
+    [
+      "Ameaças",
+      10
+    ],
+    [
+      "Fichas de Criaturas",
+      12
+    ],
+    [
+      "Tipos de Criaturas",
+      13
+    ],
+    [
+      "Habilidades Gerais",
+      14
+    ],
+    [
+      "Áreas de Tormenta",
+      18
+    ],
+    [
+      "Brutos & Indomáveis",
+      30
+    ],
+    [
+      "Capangas & Bandoleiros",
+      42
+    ],
+    [
+      "Culto de Aharadak",
+      52
+    ],
+    [
+      "Dragões",
+      64
+    ],
+    [
+      "Duyshidakk",
+      78
+    ],
+    [
+      "Elementais",
+      88
+    ],
+    [
+      "Ermos",
+      102
+    ],
+    [
+      "Gnolls",
+      114
+    ],
+    [
+      "Regras Avançadas de Ameaças",
+      372
+    ],
+    [
+      "Bazar Monstruoso",
+      390
+    ],
+    [
+      "Novas Magias",
+      404
+    ],
+    [
+      "Apêndices",
+      415
+    ],
+    [
+      "Raças e Parceiros",
+      416
+    ],
+    [
+      "Criaturas por ND",
+      420
+    ]
+  ],
+  "t20-atlas": [
+    [
+      "A Primeira Lição",
+      8
+    ],
+    [
+      "Boas-vindas a Arton",
+      10
+    ],
+    [
+      "Uma Breve História de Arton",
+      12
+    ],
+    [
+      "Tempo & Calendário",
+      30
+    ],
+    [
+      "Linha do Tempo",
+      34
+    ],
+    [
+      "O Reinado",
+      44
+    ],
+    [
+      "Deheon",
+      52
+    ],
+    [
+      "Valkaria",
+      68
+    ],
+    [
+      "Bielefeld",
+      78
+    ],
+    [
+      "Namalkah",
+      94
+    ],
+    [
+      "Wynlla",
+      106
+    ],
+    [
+      "Ahlen",
+      118
+    ],
+    [
+      "Zakharov",
+      134
+    ],
+    [
+      "Pondsmânia",
+      146
+    ],
+    [
+      "Academia Arcana",
+      160
+    ],
+    [
+      "Vectora",
+      165
+    ],
+    [
+      "Além do Reinado",
+      170
+    ],
+    [
+      "Supremacia Purista",
+      174
+    ],
+    [
+      "Aslothia",
+      192
+    ],
+    [
+      "Repúblicas Livres",
+      206
+    ],
+    [
+      "Salistick",
+      218
+    ],
+    [
+      "Svalas",
+      230
+    ],
+    [
+      "Feudos de Trebuck",
+      234
+    ],
+    [
+      "Triunphus",
+      246
+    ],
+    [
+      "Sckharshantallas",
+      250
+    ],
+    [
+      "Montanhas Sanguinárias",
+      262
+    ],
+    [
+      "Montanhas Uivantes",
+      267
+    ],
+    [
+      "Ermos Púrpuras",
+      272
+    ],
+    [
+      "Floresta de Tollon",
+      277
+    ],
+    [
+      "Império de Tauron",
+      282
+    ],
+    [
+      "Nova Malpetrim",
+      300
+    ],
+    [
+      "Smokestone",
+      306
+    ],
+    [
+      "Ruínas de Tyrondir",
+      312
+    ],
+    [
+      "Catacumbas de Leverick",
+      317
+    ],
+    [
+      "Além de Arton",
+      322
+    ],
+    [
+      "Lamnor",
+      326
+    ],
+    [
+      "Khalifor",
+      338
+    ],
+    [
+      "Khubar",
+      342
+    ],
+    [
+      "Galrasia",
+      350
+    ],
+    [
+      "Os Três Mares",
+      355
+    ],
+    [
+      "Ubani",
+      362
+    ],
+    [
+      "Deserto da Perdição",
+      372
+    ],
+    [
+      "Tamu-ra",
+      384
+    ],
+    [
+      "Moreania",
+      394
+    ],
+    [
+      "Doherimm",
+      406
+    ],
+    [
+      "Éter Divino",
+      418
+    ],
+    [
+      "Organizações",
+      422
+    ],
+    [
+      "Vida em Arton",
+      446
+    ],
+    [
+      "Origens Regionais",
+      470
+    ]
+  ],
+  "t20-herois": [
+    [
+      "Prefácio",
+      4
+    ],
+    [
+      "Campeões de Arton",
+      6
+    ],
+    [
+      "Novas Raças",
+      8
+    ],
+    [
+      "Nova Classe: Treinador",
+      16
+    ],
+    [
+      "Classes Variantes",
+      22
+    ],
+    [
+      "Novas Origens",
+      46
+    ],
+    [
+      "Novos Poderes de Classe",
+      54
+    ],
+    [
+      "Novos Poderes Gerais",
+      78
+    ],
+    [
+      "Tabelas para Personagens",
+      96
+    ],
+    [
+      "Distinções",
+      102
+    ],
+    [
+      "Arsenal dos Heróis",
+      214
+    ],
+    [
+      "Novos Equipamentos",
+      216
+    ],
+    [
+      "Bases",
+      244
+    ],
+    [
+      "Novas Magias Arcanas",
+      252
+    ],
+    [
+      "Regras Opcionais",
+      278
+    ],
+    [
+      "Idades Variadas",
+      288
+    ],
+    [
+      "Objetivos Heroicos",
+      292
+    ],
+    [
+      "Papéis no Grupo",
+      294
+    ],
+    [
+      "Combate Avançado",
+      296
+    ],
+    [
+      "Culinária Avançada",
+      305
+    ],
+    [
+      "Exploração de Masmorras",
+      310
+    ],
+    [
+      "Domínios",
+      314
+    ]
+  ],
+  "t20-deuses": [
+    [
+      "Introdução",
+      4
+    ],
+    [
+      "O Panteão",
+      5
+    ],
+    [
+      "Campeões dos Deuses",
+      8
+    ],
+    [
+      "Ser Devoto",
+      10
+    ],
+    [
+      "Classes Divinas",
+      11
+    ],
+    [
+      "Clérigos & Frades",
+      12
+    ],
+    [
+      "Druidas",
+      24
+    ],
+    [
+      "Paladinos",
+      28
+    ],
+    [
+      "Nova Classe: Frade",
+      38
+    ],
+    [
+      "Novos Poderes Concedidos",
+      42
+    ],
+    [
+      "Equipamentos Religiosos",
+      48
+    ],
+    [
+      "Itens Litúrgicos",
+      55
+    ],
+    [
+      "Magias Divinas",
+      60
+    ],
+    [
+      "Distinções",
+      66
+    ],
+    [
+      "Deuses e Avatares",
+      142
+    ],
+    [
+      "História do Panteão",
+      144
+    ],
+    [
+      "Deuses Menores",
+      228
+    ],
+    [
+      "Os Antigos Deuses",
+      238
+    ],
+    [
+      "Artefatos Divinos",
+      246
+    ],
+    [
+      "Ameaças Divinas",
+      250
+    ],
+    [
+      "Abissais",
+      252
+    ],
+    [
+      "Aspectos dos Deuses",
+      264
+    ],
+    [
+      "Celestiais",
+      274
+    ],
+    [
+      "Fadas",
+      286
+    ],
+    [
+      "Gênios",
+      298
+    ],
+    [
+      "Gigantes",
+      306
+    ],
+    [
+      "Perigos Complexos",
+      316
+    ]
+  ],
+  "t20-deuses-menores": [
+    [
+      "Introdução",
+      2
+    ],
+    [
+      "Deuses Menores de Arton",
+      5
+    ]
+  ],
+  "t20-npcs": [
+    [
+      "Introdução",
+      3
+    ],
+    [
+      "Lendas de Arton",
+      4
+    ],
+    [
+      "Povo de Arton",
+      66
+    ],
+    [
+      "A Plebe",
+      66
+    ],
+    [
+      "O Templo",
+      68
+    ],
+    [
+      "A Corte",
+      70
+    ],
+    [
+      "A Lei",
+      72
+    ],
+    [
+      "O Crime",
+      74
+    ],
+    [
+      "Mercenários",
+      76
+    ]
+  ],
+  "t20-distincoes": [
+    [
+      "Introdução",
+      4
+    ],
+    [
+      "Usando Distinções",
+      5
+    ],
+    [
+      "Aeronauta Goblin",
+      7
+    ],
+    [
+      "Andarilho do Horizonte",
+      12
+    ],
+    [
+      "Arqueiro Arcano",
+      14
+    ],
+    [
+      "Cavaleiro do Corvo",
+      17
+    ],
+    [
+      "Chapéu Preto",
+      20
+    ],
+    [
+      "Gigante Furioso",
+      22
+    ],
+    [
+      "Guardião da Realidade",
+      24
+    ],
+    [
+      "Inquisidor de Wynna",
+      26
+    ],
+    [
+      "Médico de Salistick",
+      28
+    ],
+    [
+      "Vigilante Mascarado",
+      30
+    ],
+    [
+      "Xerife de Azgher",
+      33
+    ],
+    [
+      "Arcano de Guerra",
+      36
+    ],
+    [
+      "Menestrel Maldito",
+      38
+    ],
+    [
+      "Presa de Coral",
+      40
+    ]
+  ],
+  "3det-victory": [
+    [
+      "Todo Mundo Vive",
+      19
+    ],
+    [
+      "Personagens",
+      31
+    ],
+    [
+      "Pontos",
+      36
+    ],
+    [
+      "Atributos",
+      38
+    ],
+    [
+      "Recursos",
+      40
+    ],
+    [
+      "Perícias",
+      40
+    ],
+    [
+      "Vantagens",
+      42
+    ],
+    [
+      "Desvantagens",
+      64
+    ],
+    [
+      "Arquétipos",
+      75
+    ],
+    [
+      "Jogando",
+      103
+    ],
+    [
+      "Ganho e Perda",
+      106
+    ],
+    [
+      "Pontos de Ação",
+      109
+    ],
+    [
+      "Rodada de Combate",
+      111
+    ],
+    [
+      "Distâncias",
+      122
+    ],
+    [
+      "Escalas de Poder",
+      123
+    ],
+    [
+      "Recompensas",
+      127
+    ],
+    [
+      "Consumíveis e Inventário",
+      132
+    ],
+    [
+      "Artefatos",
+      137
+    ],
+    [
+      "Técnicas",
+      141
+    ],
+    [
+      "Truques",
+      143
+    ],
+    [
+      "Técnicas Comuns",
+      151
+    ],
+    [
+      "Técnicas Lendárias",
+      159
+    ],
+    [
+      "+Regras",
+      167
+    ],
+    [
+      "Especializações",
+      168
+    ],
+    [
+      "+Manobras de Combate",
+      171
+    ],
+    [
+      "+Magia",
+      179
+    ],
+    [
+      "O Mestre",
+      185
+    ],
+    [
+      "Aventuras",
+      195
+    ],
+    [
+      "Campanhas",
+      202
+    ],
+    [
+      "O Fantástico Compêndio de NPCs",
+      211
+    ],
+    [
+      "O Mundo de 3DeT Victory",
+      225
+    ],
+    [
+      "Era das Arcas",
+      225
+    ],
+    [
+      "Guerra da Galáxia",
+      240
+    ],
+    [
+      "UniPotência",
+      250
+    ],
+    [
+      "Operação ARSENAL",
+      261
+    ],
+    [
+      "Tormenta ALPHA",
+      268
+    ],
+    [
+      "Outros Núcleos",
+      276
+    ]
+  ],
+  "3det-alpha": [
+    [
+      "Alpha?!",
+      5
+    ],
+    [
+      "O Herói",
+      12
+    ],
+    [
+      "Os Números",
+      22
+    ],
+    [
+      "Vantagens",
+      28
+    ],
+    [
+      "Vantagens Únicas",
+      47
+    ],
+    [
+      "Perícias",
+      62
+    ],
+    [
+      "Combate",
+      67
+    ],
+    [
+      "Magos e Magia",
+      78
+    ],
+    [
+      "Objetos Mágicos",
+      117
+    ],
+    [
+      "Escalas de Poder",
+      125
+    ],
+    [
+      "O Mestre",
+      130
+    ]
+  ],
+  "3det-alpha-monstros": [
+    [
+      "Criaturas Fantásticas",
+      5
+    ],
+    [
+      "Tesouros e Experiência",
+      6
+    ],
+    [
+      "Grupos de Criaturas",
+      8
+    ],
+    [
+      "Equilibrando Combates",
+      8
+    ],
+    [
+      "Caçador",
+      10
+    ],
+    [
+      "Golem de Entulho",
+      14
+    ],
+    [
+      "Abelha Feral",
+      19
+    ],
+    [
+      "Aranha Brutal",
+      21
+    ],
+    [
+      "Grifo",
+      39
+    ],
+    [
+      "Lobo",
+      40
+    ],
+    [
+      "Urso-Coruja",
+      50
+    ],
+    [
+      "Kobold",
+      59
+    ]
+  ],
+  "3det-alpha-tormenta": [
+    [
+      "Inextricável Mundo Novo",
+      5
+    ],
+    [
+      "Defensores de Arton",
+      6
+    ]
+  ],
+  "dnd-player-2024": [
+    [
+      "Bem-vindo à Aventura",
+      4
+    ],
+    [
+      "Jogando o Jogo",
+      6
+    ],
+    [
+      "Testes de D20",
+      10
+    ],
+    [
+      "Interação Social",
+      15
+    ],
+    [
+      "Exploração",
+      19
+    ],
+    [
+      "Combate",
+      23
+    ],
+    [
+      "Criação de Personagens",
+      32
+    ],
+    [
+      "Avanço de Nível",
+      41
+    ],
+    [
+      "Multiclasse",
+      44
+    ],
+    [
+      "Classes de Personagem",
+      48
+    ],
+    [
+      "Bárbaro",
+      51
+    ],
+    [
+      "Bardo",
+      59
+    ],
+    [
+      "Bruxo",
+      69
+    ],
+    [
+      "Clérigo",
+      81
+    ],
+    [
+      "Druida",
+      91
+    ],
+    [
+      "Feiticeiro",
+      103
+    ],
+    [
+      "Guardião",
+      117
+    ],
+    [
+      "Guerreiro",
+      127
+    ],
+    [
+      "Talentos",
+      198
+    ],
+    [
+      "Equipamento",
+      212
+    ],
+    [
+      "Magias",
+      234
+    ],
+    [
+      "O Multiverso",
+      344
+    ],
+    [
+      "Estatísticas de Criaturas",
+      346
+    ],
+    [
+      "Glossário de Regras",
+      360
+    ],
+    [
+      "Índice",
+      378
+    ]
+  ],
+  "dnd-dm-2024": [
+    [
+      "Conduzindo o Jogo",
+      20
+    ],
+    [
+      "Conduzindo o Combate",
+      42
+    ],
+    [
+      "Criando Aventuras",
+      104
+    ],
+    [
+      "Criando Campanhas",
+      126
+    ],
+    [
+      "Cosmologia",
+      172
+    ],
+    [
+      "Tesouro",
+      212
+    ]
+  ],
+  "dnd-monsters-2014": [
+    [
+      "Introdução",
+      4
+    ],
+    [
+      "Anjos",
+      16
+    ],
+    [
+      "Demônios",
+      48
+    ],
+    [
+      "Diabos",
+      67
+    ],
+    [
+      "Dinossauros",
+      80
+    ],
+    [
+      "Dragões",
+      85
+    ],
+    [
+      "Elementais",
+      123
+    ],
+    [
+      "Elfos: Drow",
+      126
+    ],
+    [
+      "Gigantes",
+      157
+    ],
+    [
+      "Goblins",
+      172
+    ],
+    [
+      "Golens",
+      174
+    ],
+    [
+      "Licantropos",
+      205
+    ],
+    [
+      "Lich",
+      211
+    ],
+    [
+      "Mímico",
+      229
+    ],
+    [
+      "Observadores",
+      243
+    ],
+    [
+      "Orcs",
+      251
+    ],
+    [
+      "Tarrasque",
+      286
+    ],
+    [
+      "Vampiros",
+      296
+    ],
+    [
+      "Wyvern",
+      302
+    ]
+  ],
+  "pf2e-player-br": [
+    [
+      "Criação de Personagens",
+      17
+    ],
+    [
+      "Avançando de Nível",
+      29
+    ],
+    [
+      "Golarion e o Mar Interior",
+      30
+    ],
+    [
+      "Religião",
+      35
+    ],
+    [
+      "Heranças Versáteis",
+      74
+    ],
+    [
+      "Biografias",
+      84
+    ],
+    [
+      "Idiomas",
+      89
+    ],
+    [
+      "Bardo",
+      94
+    ],
+    [
+      "Clérigo",
+      108
+    ],
+    [
+      "Druida",
+      122
+    ],
+    [
+      "Guerreiro",
+      136
+    ],
+    [
+      "Patrulheiro",
+      152
+    ],
+    [
+      "Ladino",
+      164
+    ],
+    [
+      "Bruxo",
+      178
+    ],
+    [
+      "Mago",
+      192
+    ],
+    [
+      "Companheiros",
+      206
+    ],
+    [
+      "Arquétipos",
+      215
+    ],
+    [
+      "Perícias",
+      233
+    ],
+    [
+      "Talentos",
+      252
+    ],
+    [
+      "Armaduras",
+      271
+    ],
+    [
+      "Escudos",
+      274
+    ],
+    [
+      "Armas",
+      275
+    ],
+    [
+      "Equipamentos",
+      287
+    ],
+    [
+      "Listas de Magias",
+      304
+    ],
+    [
+      "Magias",
+      314
+    ],
+    [
+      "Magias de Foco",
+      370
+    ],
+    [
+      "Rituais",
+      389
+    ],
+    [
+      "Visão Geral das Regras",
+      398
+    ],
+    [
+      "Testes",
+      400
+    ],
+    [
+      "Ações",
+      414
+    ],
+    [
+      "Movimento",
+      420
+    ],
+    [
+      "Modo de Encontro",
+      435
+    ],
+    [
+      "Modo de Exploração",
+      438
+    ],
+    [
+      "Modo de Recesso",
+      440
+    ]
+  ],
+  "3det-victory-grid": [
+    [
+      "Grids e Arcas",
+      2
+    ],
+    [
+      "Distâncias",
+      3
+    ],
+    [
+      "Exemplos de Movimentação",
+      4
+    ],
+    [
+      "Ataques a Distância",
+      7
+    ]
+  ]
+};
+function enrich(b){const c=collections[b.collection]||{};const shared={work:c.work,originalTitle:c.originalTitle,workAuthor:c.workAuthor,genres:c.genres||[],system:c.system,mechanics:c.mechanics};return {...shared,...(details[b.id]?{publisher:c.publisher,editionPublisher:c.editionPublisher,...details[b.id],...readingDetails[b.id]}:{}),...b,...(editorialSynopses[b.id]?{description:editorialSynopses[b.id],descriptionSource:'Sinopse editorial do MyBookLite, baseada nas informações da obra.'}:{}),...(rpgReferenceToc[b.id]?{toc:rpgReferenceToc[b.id],tocSource:b.id==='3det-victory-grid'?'Índice de referência elaborado a partir das páginas do suplemento.':'Seleção de seções do PDF consultado; páginas conforme a edição de referência.',tocReferenceOnly:b.id!=='op-basic',...(b.id==='op-basic'?{printedOffset:10}:{})}:{})}}
 
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');
