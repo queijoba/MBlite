@@ -10,11 +10,11 @@
     },
     {
       "source": "/obra/:id",
-      "destination": "/index.html"
+      "destination": "/api/library?action=share&id=:id"
     },
     {
       "source": "/colecao",
-      "destination": "/index.html"
+      "destination": "/api/library?action=share"
     },
     {
       "source": "/biblioteca",
@@ -68,5 +68,10 @@
       "source": "/tier-list",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/library.js": {
+      "includeFiles": "index.html"
+    }
+  }
 }
