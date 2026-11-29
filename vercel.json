@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/jojo",
+      "destination": "/api/library?action=share&collection=jojo"
+    },
+    {
+      "source": "/share/jojo-v3.jpg",
+      "destination": "/api/library?action=share-jojo-cover"
+    },
+    {
       "source": "/yconta",
       "destination": "/index.html"
     },
