@@ -1819,6 +1819,17 @@ module.exports=async(req,res)=>{
  let catalog;try{catalog=[...JSON.parse(process.env.MBLITE_LINK_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_SDS_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_OP_CATALOG||'[]'),...openResources]}catch{return res.status(503).json({error:'Catálogo indisponível.'})}
  let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{}
  if(action==='catalog')return res.status(200).json({books:catalog.map(({driveId,...b})=>enrich({...b,keyRequired:b.keyRequired===true||b.id.startsWith('op-'),...(Object.hasOwn(privateImagePacks,b.id)?{imagePack:true,pages:privateImagePacks[b.id].count,printedOffset:0}:{} )})),collections:Object.fromEntries(Object.entries(collections).filter(([name])=>catalog.some(b=>b.collection===name)))});
+ if(action==='jojo-reference-cover'){
+ const match=/^jojo-p([1-9])-v(\d{2})$/.exec(String(req.query.id||''));
+ const part=Number(match?.[1]),volume=Number(match?.[2]),starts=[0,1,6,13,29,47,64,81,105,132],counts=[0,5,7,16,18,17,16,24,27,3];
+ if(!match||volume<1||volume>counts[part])return res.status(404).end();
+ const number=starts[part]+volume-1,crypto=require('crypto'),names=number===1?['Volume_1.png','Volume_1.jpg']:['Volume_'+number+'.jpg','Volume_'+number+'.png'];
+ const urls=[];
+ for(const name of names){const hash=crypto.createHash('md5').update(name).digest('hex');urls.push('https://static.jojowiki.com/images/thumb/'+hash[0]+'/'+hash.slice(0,2)+'/'+name+'/400px-'+name,'https://static.jojowiki.com/images/'+hash[0]+'/'+hash.slice(0,2)+'/'+name,'https://jojowiki.com/Special:Redirect/file/'+name+'?width=400');}
+ if(number===1)urls.unshift('https://www.famitsu.com/images/000/304/583/z_64781683ce2f8.jpg');
+ for(const url of urls){try{const r=await fetch(url,{signal:AbortSignal.timeout(3500),redirect:'follow',headers:{Accept:'image/jpeg,image/png,image/webp','User-Agent':'MBLite catalogue cover/1.0'}});if(!r.ok||!/^image\/(jpeg|png|webp)(?:;|$)/i.test(r.headers.get('content-type')||'')){await r.body?.cancel().catch(()=>{});continue}let chunks=[],size=0,reader=r.body.getReader();try{while(true){let {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8*1024*1024){await reader.cancel();throw Error('size')}chunks.push(Buffer.from(value))}}finally{reader.releaseLock()}let img=await require('sharp')(Buffer.concat(chunks),{limitInputPixels:25000000}).resize({width:400,height:600,fit:'inside',withoutEnlargement:true}).webp({quality:84}).toBuffer();res.setHeader('Content-Type','image/webp');res.setHeader('Cache-Control','public, max-age=86400, s-maxage=604800');return res.status(200).send(img)}catch{}}
+ return res.status(404).end();
+ }
  if(action==='cover'){
  const b=catalog.find(x=>x.id===req.query.id);
  const packedCover=b&&Object.hasOwn(privateImagePacks,b.id)?privateImagePacks[b.id].cover:null;
