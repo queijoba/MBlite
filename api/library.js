@@ -1743,7 +1743,7 @@ module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');
  if(req.method!=='GET')return res.status(405).json({error:'Método inválido.'});
  const action=req.query?.action;
- if(action==='private-test'||action==='admin-book-links'||action==='admin-pdf-meta'||action==='admin-pdf-range'){
+ if(action==='private-test'||action==='admin-book-links'||action==='admin-pdf-meta'||action==='admin-pdf-range'||action==='admin-jojo-cover'){
   res.setHeader('Vary','Authorization');
   const auth=req.headers.authorization,base=process.env.MBLITE_SUPABASE_URL,key=process.env.MBLITE_SUPABASE_PUBLISHABLE_KEY;
   if(typeof auth!=='string'||!/^Bearer [A-Za-z0-9_.-]+$/.test(auth)||auth.length>8192||!base||!key)return res.status(403).json({error:'Acesso administrativo necessário.'});
@@ -1751,10 +1751,19 @@ module.exports=async(req,res)=>{
    const r=await fetch(base.replace(/\/$/,'')+'/rest/v1/rpc/mblite_key_action',{method:'POST',headers:{apikey:key,Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify({p_action:'state',p_data:{}}),signal:AbortSignal.timeout(5000),cache:'no-store'});
    if(!r.ok)return res.status(403).json({error:'Acesso administrativo necessário.'});
    const state=await r.json();if(state?.ok!==true||state?.admin!==true)return res.status(403).json({error:'Acesso administrativo necessário.'});
-   if(action==='admin-pdf-meta'||action==='admin-pdf-range'){
-    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}')}),id=req.query.id;
+   if(action==='admin-jojo-cover'||action==='admin-pdf-meta'||action==='admin-pdf-range'){
+    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}')}),id=req.query.id;
     const driveId=typeof id==='string'&&Object.hasOwn(map,id)?map[id]:null;
     if(typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))return res.status(404).json({error:'PDF pessoal não cadastrado.'});
+    if(action==='admin-jojo-cover'){
+      if(!/^jojo-(?:p\d-v\d{2}|novel-[a-z-]+)$/.test(id))return res.status(404).end();
+      const response=await fetch('https://drive.google.com/thumbnail?id='+encodeURIComponent(driveId)+'&sz=w600',{signal:AbortSignal.timeout(9000),redirect:'follow'});
+      if(!response.ok||!/^image\/(?:jpeg|png|webp)(?:;|$)/i.test(response.headers.get('content-type')||'')){await response.body?.cancel().catch(()=>{});return res.status(404).json({error:'Miniatura indisponível.'})}
+      const reader=response.body.getReader(),chunks=[];let length=0;
+      try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>1500000){await reader.cancel();return res.status(413).end()}chunks.push(Buffer.from(value))}}finally{reader.releaseLock()}
+      const img=await require('sharp')(Buffer.concat(chunks),{limitInputPixels:20000000}).resize({width:400,height:600,fit:'inside',withoutEnlargement:true}).webp({quality:84}).toBuffer();
+      res.setHeader('Content-Type','image/webp');return res.status(200).send(img);
+    }
     const meta=action==='admin-pdf-meta',start=meta?0:Number(req.query.start),end=meta?65535:Number(req.query.end);
     if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||end>=512*1024*1024||end-start+1>2097152)return res.status(416).json({error:'Intervalo inválido.'});
     const u='https://drive.usercontent.google.com/download?id='+encodeURIComponent(driveId)+'&export=download&confirm=t';
