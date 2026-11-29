@@ -1750,8 +1750,8 @@ function enrich(b){const c=collections[b.collection]||{};const shared={work:c.wo
 
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');
- if(req.method!=='GET')return res.status(405).json({error:'Método inválido.'});
  const action=req.query?.action;
+ if(req.method!=='GET'&&!(req.method==='HEAD'&&['share','share-jojo-cover'].includes(action)))return res.status(405).json({error:'Método inválido.'});
  if(action==='private-test'||action==='admin-book-links'||action==='admin-pdf-meta'||action==='admin-pdf-range'||action==='admin-jojo-cover'){
   res.setHeader('Vary','Authorization');
   const auth=req.headers.authorization,base=process.env.MBLITE_SUPABASE_URL,key=process.env.MBLITE_SUPABASE_PUBLISHABLE_KEY;
@@ -1835,19 +1835,26 @@ module.exports=async(req,res)=>{
  };
  const escShare=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  function shareContext(){
-  const id=typeof req.query.id==='string'?req.query.id:'',name=typeof req.query.nome==='string'?req.query.nome:'',category=typeof req.query.category==='string'?req.query.category:'';
+  const id=typeof req.query.id==='string'?req.query.id:'',name=req.query.collection==='jojo'?jojoSeries:typeof req.query.nome==='string'?req.query.nome:'',category=typeof req.query.category==='string'?req.query.category:'';
   const b=catalog.find(x=>x.id===id&&x.type!=='Ficha'),c=Object.hasOwn(collections,name)&&catalog.some(x=>x.collection===name)?collections[name]:null,section=Object.hasOwn(shareCategories,category)?shareCategories[category]:null;
   const entry=b?enrich(b):null;
   const title=entry?((entry.collection&&entry.category==='RPG'&&!entry.title.startsWith(entry.collection)?entry.collection+' · ':'')+entry.title+' — MBLite'):c?name+' — MBLite':section?section.title+' — MBLite':'MBLite — My Book';
   const description=String(entry?.description||c?.description||section?.description||'Sua estante virtual de RPG, mangás, HQs e livros. Descubra obras, organize favoritos e participe da comunidade.').slice(0,230);
-  const url=shareOrigin+(entry?'/obra/'+encodeURIComponent(entry.id):c?'/colecao?nome='+encodeURIComponent(name):section?'/'+category:'/');
-  const image=entry||c||section?shareOrigin+'/api/library?action=share-image&v=2&'+(entry?'id='+encodeURIComponent(entry.id):c?'nome='+encodeURIComponent(name):'category='+category):null;
-  return {entry,c,section,name,category,title,description,url,image};
+  const isJojo=!!c&&!entry&&name===jojoSeries;
+  const url=shareOrigin+(entry?'/obra/'+encodeURIComponent(entry.id):isJojo?'/jojo':c?'/colecao?nome='+encodeURIComponent(name):section?'/'+category:'/');
+  const image=isJojo?shareOrigin+'/share/jojo-v3.jpg':entry||c||section?shareOrigin+'/api/library?action=share-image&v=2&'+(entry?'id='+encodeURIComponent(entry.id):c?'nome='+encodeURIComponent(name):'category='+category):null;
+  return {entry,c,section,name,category,title,description,url,image,isJojo};
  }
  if(action==='share'){
-  const x=shareContext(),esc=escShare;
-  const tags='<title>'+esc(x.title)+'</title><meta name="description" content="'+esc(x.description)+'"><meta property="og:type" content="'+(x.entry?'book':'website')+'"><meta property="og:site_name" content="MyBookLite"><meta property="og:title" content="'+esc(x.title)+'"><meta property="og:description" content="'+esc(x.description)+'"><meta property="og:url" content="'+esc(x.url)+'"><meta name="twitter:card" content="'+(x.image?'summary_large_image':'summary')+'"><meta name="twitter:title" content="'+esc(x.title)+'"><meta name="twitter:description" content="'+esc(x.description)+'">'+(x.image?'<meta property="og:image" content="'+esc(x.image)+'"><meta property="og:image:secure_url" content="'+esc(x.image)+'"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="'+esc(x.title)+'"><meta name="twitter:image" content="'+esc(x.image)+'">':'');
+  const x=shareContext(),esc=escShare;if(x.isJojo)res.setHeader('X-Robots-Tag','noindex, follow');
+  const tags='<title>'+esc(x.title)+'</title><meta name="description" content="'+esc(x.description)+'"><meta property="og:type" content="'+(x.entry?'book':'website')+'"><meta property="og:site_name" content="MyBookLite"><meta property="og:title" content="'+esc(x.title)+'"><meta property="og:description" content="'+esc(x.description)+'"><meta property="og:url" content="'+esc(x.url)+'"><meta name="twitter:card" content="'+(x.image?'summary_large_image':'summary')+'"><meta name="twitter:title" content="'+esc(x.title)+'"><meta name="twitter:description" content="'+esc(x.description)+'">'+(x.image?'<meta property="og:image" content="'+esc(x.image)+'"><meta property="og:image:secure_url" content="'+esc(x.image)+'"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="'+(x.isJojo?600:1200)+'"><meta property="og:image:height" content="'+(x.isJojo?600:630)+'"><meta property="og:image:alt" content="'+esc(x.title)+'"><meta name="twitter:image" content="'+esc(x.image)+'">':'');
   try{let html=require('fs').readFileSync(require('path').join(process.cwd(),'index.html'),'utf8');html=html.replace(/<!-- MBLITE_SHARE_START -->[\s\S]*?<!-- MBLITE_SHARE_END -->|<title>[^<]*<\/title>/,tags);res.setHeader('Content-Type','text/html; charset=utf-8');return res.status(200).send(html)}catch{return res.status(503).send('Página temporariamente indisponível.')}
+ }
+ if(action==='share-jojo-cover'){
+  try{const sharp=require('sharp'),data=Buffer.from(require('../assets/jojo-share-cover.js'),'base64');
+   const jpg=await sharp(data,{limitInputPixels:25000000}).resize(600,600,{fit:'contain',background:'#20232c'}).flatten({background:'#20232c'}).jpeg({quality:88,mozjpeg:true}).toBuffer();
+   res.removeHeader('X-Robots-Tag');res.setHeader('Content-Type','image/jpeg');res.setHeader('Content-Length',String(jpg.length));res.setHeader('Cache-Control','public, max-age=86400, s-maxage=604800');return res.status(200).send(jpg)
+  }catch{return res.status(503).end()}
  }
  if(action==='share-image'){
   const x=shareContext();if(!x.image)return res.status(404).end();
