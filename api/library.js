@@ -1737,6 +1737,15 @@ const jojoParts=[[1,"Phantom Blood",5,"Na Inglaterra do século XIX, Jonathan Jo
 const jojoPhantomRanges=[[1,8],[9,17],[18,26],[27,35],[36,44]];
 for(const [part,name,count,description] of jojoParts){openResources.push({id:'jojo-part-'+part,collection:jojoSeries,category:'Mangá',type:'Mangá',readingFormat:'volumes',title:'Parte '+part+' — '+name,topic:'Partes',part,volumeCount:count,jojoPart:true,authors:['Hirohiko Araki'],official:true,language:'Idioma da cópia pessoal',publisher:'Shueisha',description,accessKind:'collection',keyRequired:false,externalUrl:'https://www.viz.com/jojo-s-bizarre-adventure'});for(let volume=1;volume<=count;volume++){const chapterRange=part===1?jojoPhantomRanges[volume-1]:null;openResources.push({id:'jojo-p'+part+'-v'+String(volume).padStart(2,'0'),collection:jojoSeries,category:'Mangá',type:'Mangá',readingFormat:'volumes',title:name+' — Vol. '+String(volume).padStart(2,'0'),topic:'Parte '+part+' · '+name,part,volume,jojoVolume:true,parentPart:'jojo-part-'+part,authors:['Hirohiko Araki'],official:true,language:'Idioma da cópia pessoal',publisher:'Shueisha',description:'Volume '+volume+' de '+name+'. '+(chapterRange?'Capítulos '+chapterRange[0]+' a '+chapterRange[1]+' na edição de referência. ':'')+description,chapterRange,accessKind:'personal',personalImportOnly:true,keyRequired:false,externalUrl:'https://www.viz.com/jojo-s-bizarre-adventure'});}}
 for(const [id,title,author,description] of [['purple-haze','Purple Haze Feedback','Kouhei Kadono','Novel derivada de Vento Áureo, centrada em Fugo e nos desdobramentos de sua trajetória.'],['over-heaven','Over Heaven','Nisio Isin','Novel derivada que explora a perspectiva de Dio e suas reflexões sobre acontecimentos da saga.']])openResources.push({id:'jojo-novel-'+id,collection:jojoSeries,category:'Mangá',type:'Novel',title,topic:'Extras · Novels',authors:[author],official:true,language:'Idioma da cópia pessoal',publisher:'Shueisha',description,accessKind:'personal',personalImportOnly:true,keyRequired:false,externalUrl:'https://www.viz.com/jojo-s-bizarre-adventure'});
+
+// Volumes reader uses the legacy jojoPart/jojoVolume flags for compatibility.
+const berserkDescription="Guts, um mercenário marcado por um passado violento, atravessa um mundo medieval dominado por guerras, ambição e forças sobrenaturais. Sua jornada de sobrevivência e busca por um propósito o aproxima de aliados e inimigos, enquanto questiona o destino, a amizade e o preço do poder. Fantasia sombria para adultos, com violência intensa, horror e temas sensíveis.";
+const berserkIsbn=["9781593070205","9781593070212","9781593070229","9781593072032","9781593072513","9781593072520","9781593073282","9781593073299","9781593073305","9781593073312","9781593074708","9781593074845","9781593075002","9781593075019","9781593075774","9781593077068","9781593077426","9781593077433","9781593077440","9781593077457","9781593077464","9781593078638","9781593078645","9781593078652","9781593079215","9781593079222","9781593079239","9781595822093","9781595822109","9781595822116","9781595823663","9781595823670","9781595823724","9781595825322","9781595826954","9781595829429","9781616552053","9781506703985","9781506707082","9781506714981","9781506733777","9781506746418"];
+collections['Berserk']={work:'Berserk',workAuthor:'Kentaro Miura',publisher:'Hakusensha',genres:['Fantasia sombria','Horror','Ação','Drama','Seinen'],readingFormat:'volumes',description:berserkDescription};
+const berserkBase={collection:'Berserk',category:'Mangá',type:'Mangá',readingFormat:'volumes',authors:['Kentaro Miura'],official:true,language:'Idioma da cópia pessoal',publisher:'Hakusensha',ageRating:'18+',externalUrl:'https://www.penguinrandomhouse.com/books/244496/berserk-volume-1-by-kentaro-miura/'};
+const berserkCover=n=>'https://images.penguinrandomhouse.com/cover/'+berserkIsbn[n-1];
+openResources.push({...berserkBase,id:'berserk-main',title:'Berserk',topic:'Volumes',jojoPart:true,volumeCount:42,description:berserkDescription,coverUrl:berserkCover(1),accessKind:'collection',keyRequired:false});
+for(let v=1;v<=42;v++){let arc=v<=2?'Espadachim Negro':v===3?'Espadachim Negro / Era de Ouro':v<=13?'Era de Ouro':v===14?'Era de Ouro / Convicção':v<=21?'Convicção':v<=34?'Falcão do Império Milenar':v===35?'Falcão do Império Milenar / Fantasia':'Fantasia';openResources.push({...berserkBase,id:'berserk-v'+String(v).padStart(2,'0'),title:'Berserk — Volume '+String(v).padStart(2,'0'),topic:'Volumes',volume:v,jojoVolume:true,parentPart:'berserk-main',authors:v>=42?['Kentaro Miura (obra original)','Studio Gaga','Kouji Mori (supervisão)']:['Kentaro Miura'],description:'Volume '+v+' · Arco: '+arc+'. '+berserkDescription,coverUrl:berserkCover(v),coverEdition:'Dark Horse — edição de referência',accessKind:'personal',personalImportOnly:true,keyRequired:false});}
 function enrich(b){const c=collections[b.collection]||{};const shared={work:c.work,originalTitle:c.originalTitle,workAuthor:c.workAuthor,genres:c.genres||[],system:c.system,mechanics:c.mechanics};return {...shared,...(details[b.id]?{publisher:c.publisher,editionPublisher:c.editionPublisher,...details[b.id],...readingDetails[b.id]}:{}),...b,...(editorialSynopses[b.id]?{description:editorialSynopses[b.id],descriptionSource:'Sinopse editorial do MyBookLite, baseada nas informações da obra.'}:{}),...(rpgReferenceToc[b.id]?{toc:rpgReferenceToc[b.id],tocSource:b.id==='3det-victory-grid'?'Índice de referência elaborado a partir das páginas do suplemento.':'Seleção de seções do PDF consultado; páginas conforme a edição de referência.',tocReferenceOnly:b.id!=='op-basic',...(b.id==='op-basic'?{printedOffset:10}:{})}:{})}}
 
 module.exports=async(req,res)=>{
@@ -1752,11 +1761,11 @@ module.exports=async(req,res)=>{
    if(!r.ok)return res.status(403).json({error:'Acesso administrativo necessário.'});
    const state=await r.json();if(state?.ok!==true||state?.admin!==true)return res.status(403).json({error:'Acesso administrativo necessário.'});
    if(action==='admin-jojo-cover'||action==='admin-pdf-meta'||action==='admin-pdf-range'){
-    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}')}),id=req.query.id;
+    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BERSERK_MAP||'{}')}),id=req.query.id;
     const driveId=typeof id==='string'&&Object.hasOwn(map,id)?map[id]:null;
     if(typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))return res.status(404).json({error:'PDF pessoal não cadastrado.'});
     if(action==='admin-jojo-cover'){
-      if(!/^jojo-(?:p\d-v\d{2}|novel-[a-z-]+)$/.test(id))return res.status(404).end();
+      if(!/^(?:jojo-(?:p\d-v\d{2}|novel-[a-z-]+)|berserk-v\d{2})$/.test(id))return res.status(404).end();
       const response=await fetch('https://drive.google.com/thumbnail?id='+encodeURIComponent(driveId)+'&sz=w600',{signal:AbortSignal.timeout(9000),redirect:'follow'});
       if(!response.ok||!/^image\/(?:jpeg|png|webp)(?:;|$)/i.test(response.headers.get('content-type')||'')){await response.body?.cancel().catch(()=>{});return res.status(404).json({error:'Miniatura indisponível.'})}
       const reader=response.body.getReader(),chunks=[];let length=0;
@@ -1791,10 +1800,10 @@ module.exports=async(req,res)=>{
     return res.status(200).send(data);
    }
    if(action==='admin-book-links'){
-    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}')});
+    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BERSERK_MAP||'{}')});
     const links=Object.create(null);
     for(const [id,driveId] of Object.entries(map)){
-     if(!/^(?:t20|3det|pf2e|dnd|op|jojo)-[a-z0-9-]+$/.test(id)||typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))continue;
+     if(!/^(?:t20|3det|pf2e|dnd|op|jojo|berserk)-[a-z0-9-]+$/.test(id)||typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))continue;
      links[id]={view:'https://drive.google.com/file/d/'+encodeURIComponent(driveId)+'/view',download:'https://drive.google.com/uc?export=download&id='+encodeURIComponent(driveId)};
     }
     return res.status(200).json({links});
@@ -1818,6 +1827,19 @@ module.exports=async(req,res)=>{
  }
  let catalog;try{catalog=[...JSON.parse(process.env.MBLITE_LINK_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_SDS_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_OP_CATALOG||'[]'),...openResources]}catch{return res.status(503).json({error:'Catálogo indisponível.'})}
  let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{}
+ if(action==='share'){
+ const id=typeof req.query.id==='string'?req.query.id:'',name=typeof req.query.nome==='string'?req.query.nome:'';
+ const b=catalog.find(x=>x.id===id),c=Object.hasOwn(collections,name)?collections[name]:null;
+ const entry=b?enrich(b):null,title=entry?entry.title+' — MBLite':c?name+' — MBLite':'MBLite — My Book';
+ const description=String(entry?.description||c?.description||'Sua estante virtual de RPG, mangás, HQs e livros. Descubra obras, organize favoritos e participe da comunidade.').slice(0,230);
+ const url='https://mblite.vercel.app'+(entry?'/obra/'+encodeURIComponent(entry.id):c?'/colecao?nome='+encodeURIComponent(name):'/');
+ const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ let image=entry?.coverUrl&&entry.id.startsWith('berserk-')?'https://mblite.vercel.app/api/library?action=cover&id='+encodeURIComponent(entry.id):entry?.jojoVolume?'https://mblite.vercel.app/api/library?action=jojo-reference-cover&id='+encodeURIComponent(entry.id):entry?.jojoPart?'https://mblite.vercel.app/api/library?action=jojo-reference-cover&id='+encodeURIComponent('jojo-p'+entry.part+'-v01'):null;
+ if(!image&&entry&&!entry.personalImportOnly&&entry.coverUrl)image='https://mblite.vercel.app/api/library?action=cover&id='+encodeURIComponent(entry.id);
+ if(c&&name==='Berserk')image='https://mblite.vercel.app/api/library?action=cover&id=berserk-main';
+ const tags='<title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><meta property="og:type" content="'+(entry?'book':'website')+'"><meta property="og:site_name" content="MyBookLite"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+esc(url)+'"><meta name="twitter:card" content="'+(image?'summary_large_image':'summary')+'">'+(image?'<meta property="og:image" content="'+esc(image)+'">':'');
+ try{let html=require('fs').readFileSync(require('path').join(process.cwd(),'index.html'),'utf8');html=html.replace(/<!-- MBLITE_SHARE_START -->[\s\S]*?<!-- MBLITE_SHARE_END -->|<title>[^<]*<\/title>/,tags);res.setHeader('Content-Type','text/html; charset=utf-8');return res.status(200).send(html)}catch{return res.status(503).send('Página temporariamente indisponível.')}
+ }
  if(action==='catalog')return res.status(200).json({books:catalog.map(({driveId,...b})=>enrich({...b,keyRequired:b.keyRequired===true||b.id.startsWith('op-'),...(Object.hasOwn(privateImagePacks,b.id)?{imagePack:true,pages:privateImagePacks[b.id].count,printedOffset:0}:{} )})),collections:Object.fromEntries(Object.entries(collections).filter(([name])=>catalog.some(b=>b.collection===name)))});
  if(action==='jojo-reference-cover'){
  const match=/^jojo-p([1-9])-v(\d{2})$/.exec(String(req.query.id||''));
