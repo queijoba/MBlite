@@ -1830,7 +1830,7 @@ module.exports=async(req,res)=>{
   }catch{return res.status(502).json({configured:true,error:'Não foi possível consultar os provedores.'})}
  }
  let catalog;try{catalog=[...JSON.parse(process.env.MBLITE_LINK_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_SDS_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_OP_CATALOG||'[]'),...openResources]}catch{return res.status(503).json({error:'Catálogo indisponível.'})}
- let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{}
+ let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{};try{privateImagePacks={...privateImagePacks,...JSON.parse(process.env.MBLITE_PRIVATE_PNG_PACKS||'{}')}}catch{}
  const shareOrigin='https://mblite.vercel.app';
  const shareCategories={
   rpg:{title:'RPG',description:'Alguns livros de RPG de vários gêneros: fantasia, horror, investigação, faroeste e aventura. Explore sistemas, suplementos e aventuras.',lines:['Fantasia, horror, investigação','e aventuras para sua mesa.'],ids:['t20-jda','dnd-player-2024','3det-victory'],accent:'#74d6a3'},
@@ -1879,7 +1879,7 @@ module.exports=async(req,res)=>{
    const jpg=await sharp(Buffer.from(textSvg)).composite(overlays).jpeg({quality:88,mozjpeg:true}).toBuffer();res.setHeader('Content-Type','image/jpeg');res.setHeader('Cache-Control','public, max-age=3600, s-maxage=86400');return res.status(200).send(jpg)
   }catch{return res.status(503).end()}
  }
- if(action==='catalog')return res.status(200).json({books:catalog.map(({driveId,...b})=>enrich({...b,keyRequired:b.keyRequired===true||b.id.startsWith('op-'),...(Object.hasOwn(privateImagePacks,b.id)?{imagePack:true,pages:privateImagePacks[b.id].count,printedOffset:0}:{} )})),collections:Object.fromEntries(Object.entries(collections).filter(([name])=>catalog.some(b=>b.collection===name)))});
+ if(action==='catalog')return res.status(200).json({books:catalog.map(({driveId,...b})=>enrich({...b,keyRequired:b.keyRequired===true||b.id.startsWith('op-'),...(Object.hasOwn(privateImagePacks,b.id)?{imagePack:true,imageFormat:privateImagePacks[b.id].format==='png'?'png':'webp',pages:privateImagePacks[b.id].count,printedOffset:0}:{} )})),collections:Object.fromEntries(Object.entries(collections).filter(([name])=>catalog.some(b=>b.collection===name)))});
  if(action==='jojo-reference-cover'){
  const match=/^jojo-p([1-9])-v(\d{2})$/.exec(String(req.query.id||''));
  const part=Number(match?.[1]),volume=Number(match?.[2]),starts=[0,1,6,13,29,47,64,81,105,132],counts=[0,5,7,16,18,17,16,24,27,3];
