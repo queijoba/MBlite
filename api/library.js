@@ -1781,10 +1781,10 @@ module.exports=async(req,res)=>{
     return res.status(200).send(data);
    }
    if(action==='admin-book-links'){
-    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}')});
+    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}')});
     const links=Object.create(null);
     for(const [id,driveId] of Object.entries(map)){
-     if(!/^(?:t20|3det|pf2e|dnd|op)-[a-z0-9-]+$/.test(id)||typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))continue;
+     if(!/^(?:t20|3det|pf2e|dnd|op|jojo)-[a-z0-9-]+$/.test(id)||typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))continue;
      links[id]={view:'https://drive.google.com/file/d/'+encodeURIComponent(driveId)+'/view',download:'https://drive.google.com/uc?export=download&id='+encodeURIComponent(driveId)};
     }
     return res.status(200).json({links});
