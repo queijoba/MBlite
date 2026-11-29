@@ -42,15 +42,15 @@
     },
     {
       "source": "/rpg",
-      "destination": "/index.html"
+      "destination": "/api/library?action=share&category=rpg"
     },
     {
       "source": "/hq",
-      "destination": "/index.html"
+      "destination": "/api/library?action=share&category=hq"
     },
     {
       "source": "/manga",
-      "destination": "/index.html"
+      "destination": "/api/library?action=share&category=manga"
     },
     {
       "source": "/outros",
