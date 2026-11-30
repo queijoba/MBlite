@@ -1914,7 +1914,7 @@ module.exports=async(req,res)=>{
  }
  if(action==='cover'){
  const b=catalog.find(x=>x.id===req.query.id);
- const mangaCoverSlug=typeof req.query.id==='string'?/^(black-clover|bleach|dragon-ball|hunter-x-hunter)-(?:main|v01|v02)$/.test(req.query.id)?req.query.id.replace(/-(main|v01)$/,''):null:null;
+ const mangaCoverSlug=typeof req.query.id==='string'?/^(black-clover|bleach|dragon-ball|hunter-x-hunter)-(?:main|v0[1-4])$/.test(req.query.id)?req.query.id.replace(/-(main|v01)$/,''):null:null;
  if(mangaCoverSlug&&b){try{const data=Buffer.from(require('../assets/manga-collection-covers.js')[mangaCoverSlug],'base64');if(data.length<1000||data.length>200000||data.toString('ascii',8,12)!=='WEBP')throw Error('cover');res.setHeader('Content-Type','image/webp');res.setHeader('Content-Length',String(data.length));res.setHeader('Cache-Control','public, max-age=86400, s-maxage=604800');return res.status(200).send(data)}catch{return res.status(503).end()}}
 
  const packedCover=b&&Object.hasOwn(privateImagePacks,b.id)?privateImagePacks[b.id].cover:null;
