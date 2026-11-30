@@ -1851,7 +1851,7 @@ module.exports=async(req,res)=>{
   }catch{return res.status(502).json({configured:true,error:'Não foi possível consultar os provedores.'})}
  }
  let catalog;try{catalog=[...JSON.parse(process.env.MBLITE_LINK_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_SDS_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_OP_CATALOG||'[]'),...openResources]}catch{return res.status(503).json({error:'Catálogo indisponível.'})}
- let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{};try{privateImagePacks={...privateImagePacks,...JSON.parse(process.env.MBLITE_PRIVATE_PNG_PACKS||'{}')}}catch{}
+ let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{};try{privateImagePacks={...privateImagePacks,...JSON.parse(process.env.MBLITE_PRIVATE_PNG_PACKS||'{}'),...JSON.parse(process.env.MBLITE_PRIVATE_MANGA_WEBP_PACKS||'{}')}}catch{}
  const shareOrigin='https://mblite.vercel.app';
  const shareCategories={
   rpg:{title:'RPG',description:'Alguns livros de RPG de vários gêneros: fantasia, horror, investigação, faroeste e aventura. Explore sistemas, suplementos e aventuras.',lines:['Fantasia, horror, investigação','e aventuras para sua mesa.'],ids:['t20-jda','dnd-player-2024','3det-victory'],accent:'#74d6a3'},
@@ -1914,7 +1914,7 @@ module.exports=async(req,res)=>{
  }
  if(action==='cover'){
  const b=catalog.find(x=>x.id===req.query.id);
- const mangaCoverSlug=typeof req.query.id==='string'?/^(black-clover|bleach|dragon-ball|hunter-x-hunter)-(?:main|v01)$/.exec(req.query.id)?.[1]:null;
+ const mangaCoverSlug=typeof req.query.id==='string'?/^(black-clover|bleach|dragon-ball|hunter-x-hunter)-(?:main|v01|v02)$/.test(req.query.id)?req.query.id.replace(/-(main|v01)$/,''):null:null;
  if(mangaCoverSlug&&b){try{const data=Buffer.from(require('../assets/manga-collection-covers.js')[mangaCoverSlug],'base64');if(data.length<1000||data.length>200000||data.toString('ascii',8,12)!=='WEBP')throw Error('cover');res.setHeader('Content-Type','image/webp');res.setHeader('Content-Length',String(data.length));res.setHeader('Cache-Control','public, max-age=86400, s-maxage=604800');return res.status(200).send(data)}catch{return res.status(503).end()}}
 
  const packedCover=b&&Object.hasOwn(privateImagePacks,b.id)?privateImagePacks[b.id].cover:null;
