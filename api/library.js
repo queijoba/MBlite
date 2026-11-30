@@ -1914,6 +1914,9 @@ module.exports=async(req,res)=>{
  }
  if(action==='cover'){
  const b=catalog.find(x=>x.id===req.query.id);
+ const mangaCoverSlug=typeof req.query.id==='string'?/^(black-clover|bleach|dragon-ball|hunter-x-hunter)-(?:main|v01)$/.exec(req.query.id)?.[1]:null;
+ if(mangaCoverSlug&&b){try{const data=Buffer.from(require('../assets/manga-collection-covers.js')[mangaCoverSlug],'base64');if(data.length<1000||data.length>200000||data.toString('ascii',8,12)!=='WEBP')throw Error('cover');res.setHeader('Content-Type','image/webp');res.setHeader('Content-Length',String(data.length));res.setHeader('Cache-Control','public, max-age=86400, s-maxage=604800');return res.status(200).send(data)}catch{return res.status(503).end()}}
+
  const packedCover=b&&Object.hasOwn(privateImagePacks,b.id)?privateImagePacks[b.id].cover:null;
  if(typeof packedCover==='string'&&/^[A-Za-z0-9_-]{10,200}$/.test(packedCover)){try{const r=await fetch('https://drive.usercontent.google.com/download?id='+encodeURIComponent(packedCover)+'&export=download&confirm=t',{signal:AbortSignal.timeout(9000),redirect:'follow'});if(!r.ok)throw Error('cover');let len=Number(r.headers.get('content-length'));if(len>1500000){await r.body?.cancel();throw Error('size')}let data=Buffer.from(await r.arrayBuffer());if(data.length<1000||data.length>1500000)throw Error('size');let img=await require('sharp')(data,{limitInputPixels:25000000}).webp({quality:86}).toBuffer();res.setHeader('Content-Type','image/webp');res.setHeader('Cache-Control','public, max-age=3600, s-maxage=86400');return res.status(200).send(img)}catch{if(!b.coverUrl)return res.status(404).end()}}
 
