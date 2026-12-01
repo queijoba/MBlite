@@ -1776,16 +1776,18 @@ function enrich(b){const c=collections[b.collection]||{};const shared={work:c.wo
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');
  const action=req.query?.action;
+ const releasedRead=action==='released-pdf-meta'||action==='released-pdf-range';
  if(req.method!=='GET'&&!(req.method==='HEAD'&&['share','share-jojo-cover'].includes(action)))return res.status(405).json({error:'Método inválido.'});
- if(action==='private-test'||action==='admin-book-links'||action==='admin-pdf-meta'||action==='admin-pdf-range'||action==='admin-jojo-cover'){
+ if(releasedRead||action==='private-test'||action==='admin-book-links'||action==='admin-pdf-meta'||action==='admin-pdf-range'||action==='admin-jojo-cover'){
   res.setHeader('Vary','Authorization');
   const auth=req.headers.authorization,base=process.env.MBLITE_SUPABASE_URL,key=process.env.MBLITE_SUPABASE_PUBLISHABLE_KEY;
   if(typeof auth!=='string'||!/^Bearer [A-Za-z0-9_.-]+$/.test(auth)||auth.length>8192||!base||!key)return res.status(403).json({error:'Acesso administrativo necessário.'});
   try{
    const r=await fetch(base.replace(/\/$/,'')+'/rest/v1/rpc/mblite_key_action',{method:'POST',headers:{apikey:key,Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify({p_action:'state',p_data:{}}),signal:AbortSignal.timeout(5000),cache:'no-store'});
    if(!r.ok)return res.status(403).json({error:'Acesso administrativo necessário.'});
-   const state=await r.json();if(state?.ok!==true||state?.admin!==true)return res.status(403).json({error:'Acesso administrativo necessário.'});
-   if(action==='admin-jojo-cover'||action==='admin-pdf-meta'||action==='admin-pdf-range'){
+   const state=await r.json();if(state?.ok!==true||(!releasedRead&&state?.admin!==true))return res.status(403).json({error:'Acesso não autorizado.'});
+   if(releasedRead){const id=req.query.id;if(typeof id!=='string'||!/^[a-z0-9][a-z0-9-]{0,180}$/.test(id))return res.status(404).json({error:'Material inválido.'});const b=[...JSON.parse(process.env.MBLITE_LINK_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_SDS_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_OP_CATALOG||'[]'),...openResources].find(x=>x.id===id);if(!b||b.keyRequired===true||id.startsWith('op-')||b.readingRestricted||b.jojoPart||b.type==='Ficha'||!(b.personalImportOnly||b.privateRpgCopy||b.accessKind==='personal'))return res.status(403).json({error:'Material não liberado para leitura automática.'});const rr=await fetch(base.replace(/\/$/,'')+'/rest/v1/mblite_reader_releases?'+new URLSearchParams({select:'book_id',book_id:'eq.'+id,limit:'1'}),{headers:{apikey:key,Authorization:auth},signal:AbortSignal.timeout(5000),cache:'no-store'});if(!rr.ok)return res.status(403).json({error:'Liberação indisponível.'});const rows=await rr.json();if(!Array.isArray(rows)||rows[0]?.book_id!==id)return res.status(403).json({error:'Material não liberado para esta conta.'})}
+   if(releasedRead||action==='admin-jojo-cover'||action==='admin-pdf-meta'||action==='admin-pdf-range'){
     const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BERSERK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_RPG_NOV2026||'{}'),...mangaDecLinks}),id=req.query.id;
     const driveId=typeof id==='string'&&Object.hasOwn(map,id)?map[id]:null;
     if(typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))return res.status(404).json({error:'PDF pessoal não cadastrado.'});
@@ -1798,7 +1800,7 @@ module.exports=async(req,res)=>{
       const img=await require('sharp')(Buffer.concat(chunks),{limitInputPixels:20000000}).resize({width:400,height:600,fit:'inside',withoutEnlargement:true}).webp({quality:84}).toBuffer();
       res.setHeader('Content-Type','image/webp');return res.status(200).send(img);
     }
-    const meta=action==='admin-pdf-meta',start=meta?0:Number(req.query.start),end=meta?65535:Number(req.query.end);
+    const meta=action==='admin-pdf-meta'||action==='released-pdf-meta',start=meta?0:Number(req.query.start),end=meta?65535:Number(req.query.end);
     if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||end>=512*1024*1024||end-start+1>2097152)return res.status(416).json({error:'Intervalo inválido.'});
     const u='https://drive.usercontent.google.com/download?id='+encodeURIComponent(driveId)+'&export=download&confirm=t';
     const upstream=await fetch(u,{headers:{Range:'bytes='+start+'-'+end,'Accept-Encoding':'identity'},signal:AbortSignal.timeout(20000),redirect:'follow'});
