@@ -1,7 +1,7 @@
 const {hasBookAccess}=require('../lib/key-access');
 const crypto=require('node:crypto');
 const parsePacks=k=>{try{return JSON.parse(process.env[k]||'{}')}catch{return {}}};
-const PRIVATE_PACKS={...parsePacks('MBLITE_PRIVATE_IMAGE_PACKS'),...parsePacks('MBLITE_PRIVATE_PNG_PACKS'),...parsePacks('MBLITE_PRIVATE_MANGA_WEBP_PACKS')};
+const PRIVATE_PACKS={...parsePacks('MBLITE_PRIVATE_IMAGE_PACKS'),...parsePacks('MBLITE_PRIVATE_PNG_PACKS'),...parsePacks('MBLITE_PRIVATE_MANGA_WEBP_PACKS'),...parsePacks('MBLITE_PRIVATE_MANGA_WEBP_DEC2026_PACKS')};
 async function isAdmin(req){const auth=req.headers.authorization,base=process.env.MBLITE_SUPABASE_URL,key=process.env.MBLITE_SUPABASE_PUBLISHABLE_KEY;if(typeof auth!=='string'||!/^Bearer [A-Za-z0-9_.-]+$/.test(auth)||auth.length>8192||!base||!key)return false;try{let r=await fetch(base.replace(/\/$/,'')+'/rest/v1/rpc/mblite_key_action',{method:'POST',headers:{apikey:key,Authorization:auth,'Content-Type':'application/json'},body:JSON.stringify({p_action:'state',p_data:{}}),signal:AbortSignal.timeout(5000),cache:'no-store'});if(!r.ok)return false;let j=await r.json();return j?.ok===true&&j?.admin===true}catch{return false}}
 
 
@@ -35,7 +35,7 @@ const BLOCK=1048576,RECORD=BLOCK+16,PART=48*RECORD;
 const privateChunks=new Map(),privatePending=new Map();let privateChunkBytes=0;
 async function decryptedChunk(book,p,index){const k=book+':'+index;if(privatePending.has(k))return privatePending.get(k);let q=readDecryptedChunk(book,p,index);privatePending.set(k,q);try{return await q}finally{if(privatePending.get(k)===q)privatePending.delete(k)}}
 async function readDecryptedChunk(book,p,index){let cacheKey=book+':'+index,old=privateChunks.get(cacheKey);if(old){privateChunks.delete(cacheKey);privateChunks.set(cacheKey,old);return old}
- const secret=p.cipher==='manga-webp-v1'?process.env.MBLITE_PRIVATE_MANGA_WEBP_KEY:p.cipher==='png-v1'?process.env.MBLITE_PRIVATE_PNG_KEY:process.env.MBLITE_PRIVATE_IMAGE_KEY;if(!/^[a-f0-9]{64}$/i.test(secret||'')||!(/^[a-f0-9]{16}$/i.test(p.nonce||'')))throw Error('private key');
+ const secret=p.cipher==='manga-webp-dec2026-v1'?process.env.MBLITE_PRIVATE_MANGA_WEBP_DEC2026_KEY:p.cipher==='manga-webp-v1'?process.env.MBLITE_PRIVATE_MANGA_WEBP_KEY:p.cipher==='png-v1'?process.env.MBLITE_PRIVATE_PNG_KEY:process.env.MBLITE_PRIVATE_IMAGE_KEY;if(!/^[a-f0-9]{64}$/i.test(secret||'')||!(/^[a-f0-9]{16}$/i.test(p.nonce||'')))throw Error('private key');
  let plainSize=Math.min(BLOCK,p.size-index*BLOCK);if(plainSize<1)throw Error('private range');let offset=index*RECORD,part=p.parts.length===1?p.parts[0]:p.parts[Math.floor(offset/PART)],local=p.parts.length===1?offset:offset%PART;
  if(!part||typeof part.id!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(part.id)||local+plainSize+16>part.size)throw Error('private part');
  let encrypted=await driveRange(part,local,local+plainSize+15),ix=Buffer.alloc(4);ix.writeUInt32BE(index);let d=crypto.createDecipheriv('aes-256-gcm',Buffer.from(secret,'hex'),Buffer.concat([Buffer.from(p.nonce,'hex'),ix]));d.setAAD(Buffer.concat([Buffer.from(book),ix]));d.setAuthTag(encrypted.subarray(-16));let data=Buffer.concat([d.update(encrypted.subarray(0,-16)),d.final()]);if(data.length!==plainSize)throw Error('private length');
