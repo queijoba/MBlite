@@ -1853,7 +1853,7 @@ module.exports=async(req,res)=>{
   }catch{return res.status(502).json({configured:true,error:'Não foi possível consultar os provedores.'})}
  }
  let catalog;try{catalog=[...JSON.parse(process.env.MBLITE_LINK_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_SDS_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_OP_CATALOG||'[]'),...openResources]}catch{return res.status(503).json({error:'Catálogo indisponível.'})}
- let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{};try{privateImagePacks={...privateImagePacks,...JSON.parse(process.env.MBLITE_PRIVATE_PNG_PACKS||'{}'),...JSON.parse(process.env.MBLITE_PRIVATE_MANGA_WEBP_PACKS||'{}')}}catch{}
+ let privateImagePacks={};try{privateImagePacks=JSON.parse(process.env.MBLITE_PRIVATE_IMAGE_PACKS||'{}')}catch{};try{privateImagePacks={...privateImagePacks,...JSON.parse(process.env.MBLITE_PRIVATE_PNG_PACKS||'{}'),...JSON.parse(process.env.MBLITE_PRIVATE_MANGA_WEBP_PACKS||'{}')}}catch{};try{privateImagePacks={...privateImagePacks,...JSON.parse(process.env.MBLITE_PRIVATE_MANGA_WEBP_DEC2026_PACKS||'{}')}}catch{}
  const shareOrigin='https://mblite.vercel.app';
  const shareCategories={
   rpg:{title:'RPG',description:'Alguns livros de RPG de vários gêneros: fantasia, horror, investigação, faroeste e aventura. Explore sistemas, suplementos e aventuras.',lines:['Fantasia, horror, investigação','e aventuras para sua mesa.'],ids:['t20-jda','dnd-player-2024','3det-victory'],accent:'#74d6a3'},
