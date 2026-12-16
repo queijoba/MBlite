@@ -1902,6 +1902,7 @@ module.exports=async(req,res)=>{
    const jpg=await sharp(Buffer.from(textSvg)).composite(overlays).jpeg({quality:88,mozjpeg:true}).toBuffer();res.setHeader('Content-Type','image/jpeg');res.setHeader('Cache-Control','public, max-age=3600, s-maxage=86400');return res.status(200).send(jpg)
   }catch{return res.status(503).end()}
  }
+ if(action==='catalog'&&req.headers?.origin==='https://pjlite.vercel.app'){res.setHeader('Access-Control-Allow-Origin','https://pjlite.vercel.app');res.setHeader('Vary','Origin');}
  if(action==='catalog')return res.status(200).json({books:catalog.map(({driveId,...b})=>enrich({...b,keyRequired:b.keyRequired===true||b.id.startsWith('op-'),...(Object.hasOwn(privateImagePacks,b.id)?{imagePack:true,imageFormat:privateImagePacks[b.id].format==='png'?'png':'webp',pages:privateImagePacks[b.id].count,printedOffset:0}:{} )})),collections:Object.fromEntries(Object.entries(collections).filter(([name])=>catalog.some(b=>b.collection===name)))});
  if(action==='jojo-reference-cover'){
  const match=/^jojo-p([1-9])-v(\d{2})$/.exec(String(req.query.id||''));
