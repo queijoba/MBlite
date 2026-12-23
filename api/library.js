@@ -1771,6 +1771,9 @@ for(const [slug,title,author,genres,description] of mangaDecSeries){
  for(const [id,x] of extras){const topics={novel:'Novels',fan:'Materiais de fãs',special:'Arco do Inferno',chapter:'Capítulos avulsos'};let name=x.kind==='chapter'?title+' — Capítulo '+x.number:x.title.replace(/^NOVEL PTBR\s*-\s*/i,'').trim();openResources.push({...base,id,title:name,type:x.kind==='novel'?'Novel':x.kind==='fan'?'Doujinshi':x.kind==='chapter'?'Capítulo':'Especial',topic:topics[x.kind],description:x.kind==='fan'?'Final alternativo criado por fãs, separado da história principal.':x.kind==='chapter'?'Capítulo avulso '+x.number+' da cópia fornecida.':x.kind==='novel'?'Material complementar em prosa vinculado a Bleach.':'Material complementar do arco do Inferno; versão identificada pelo arquivo fornecido.',...(x.kind==='fan'?{official:false}:{}),accessKind:'personal',personalImportOnly:true,keyRequired:false});}
 }
 
+const otherCatalog=require('../lib/other-catalog');
+Object.assign(collections,otherCatalog.collections);openResources.push(...otherCatalog.books);const otherLinks=otherCatalog.links;
+
 function enrich(b){const c=collections[b.collection]||{};const shared={work:c.work,originalTitle:c.originalTitle,workAuthor:c.workAuthor,genres:c.genres||[],system:c.system,mechanics:c.mechanics};return {...shared,...(details[b.id]?{publisher:c.publisher,editionPublisher:c.editionPublisher,...details[b.id],...readingDetails[b.id]}:{}),...b,...(editorialSynopses[b.id]?{description:editorialSynopses[b.id],descriptionSource:'Sinopse editorial do MyBookLite, baseada nas informações da obra.'}:{}),...(rpgReferenceToc[b.id]?{toc:rpgReferenceToc[b.id],tocSource:b.id==='3det-victory-grid'?'Índice de referência elaborado a partir das páginas do suplemento.':'Seleção de seções do PDF consultado; páginas conforme a edição de referência.',tocReferenceOnly:b.id!=='op-basic',...(b.id==='op-basic'?{printedOffset:10}:{})}:{})}}
 
 module.exports=async(req,res)=>{
@@ -1788,11 +1791,11 @@ module.exports=async(req,res)=>{
    const state=await r.json();if(state?.ok!==true||(!releasedRead&&state?.admin!==true))return res.status(403).json({error:'Acesso não autorizado.'});
    if(releasedRead){const id=req.query.id;if(typeof id!=='string'||!/^[a-z0-9][a-z0-9-]{0,180}$/.test(id))return res.status(404).json({error:'Material inválido.'});const b=[...JSON.parse(process.env.MBLITE_LINK_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_SDS_CATALOG||'[]'),...JSON.parse(process.env.MBLITE_OP_CATALOG||'[]'),...openResources].find(x=>x.id===id);if(!b||b.keyRequired===true||id.startsWith('op-')||b.readingRestricted||b.jojoPart||b.type==='Ficha'||!(b.personalImportOnly||b.privateRpgCopy||b.accessKind==='personal'))return res.status(403).json({error:'Material não liberado para leitura automática.'});const rr=await fetch(base.replace(/\/$/,'')+'/rest/v1/mblite_reader_releases?'+new URLSearchParams({select:'book_id',book_id:'eq.'+id,limit:'1'}),{headers:{apikey:key,Authorization:auth},signal:AbortSignal.timeout(5000),cache:'no-store'});if(!rr.ok)return res.status(403).json({error:'Liberação indisponível.'});const rows=await rr.json();if(!Array.isArray(rows)||rows[0]?.book_id!==id)return res.status(403).json({error:'Material não liberado para esta conta.'})}
    if(releasedRead||action==='admin-jojo-cover'||action==='admin-pdf-meta'||action==='admin-pdf-range'){
-    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BERSERK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_RPG_NOV2026||'{}'),...mangaDecLinks}),id=req.query.id;
+    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BERSERK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_RPG_NOV2026||'{}'),...mangaDecLinks,...otherLinks}),id=req.query.id;
     const driveId=typeof id==='string'&&Object.hasOwn(map,id)?map[id]:null;
     if(typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))return res.status(404).json({error:'PDF pessoal não cadastrado.'});
     if(action==='admin-jojo-cover'){
-      if(!/^(?:jojo-(?:p\d-v\d{2}|novel-[a-z-]+)|berserk-v\d{2}|(?:fu|cyberpunk|op|black-clover|bleach|dragon-ball|hunter-x-hunter)-[a-z0-9-]+)$/.test(id))return res.status(404).end();
+      if(!Object.hasOwn(otherLinks,id)&&!/^(?:jojo-(?:p\d-v\d{2}|novel-[a-z-]+)|berserk-v\d{2}|(?:fu|cyberpunk|op|black-clover|bleach|dragon-ball|hunter-x-hunter)-[a-z0-9-]+)$/.test(id))return res.status(404).end();
       const response=await fetch('https://drive.google.com/thumbnail?id='+encodeURIComponent(driveId)+'&sz=w600',{signal:AbortSignal.timeout(9000),redirect:'follow'});
       if(!response.ok||!/^image\/(?:jpeg|png|webp)(?:;|$)/i.test(response.headers.get('content-type')||'')){await response.body?.cancel().catch(()=>{});return res.status(404).json({error:'Miniatura indisponível.'})}
       const reader=response.body.getReader(),chunks=[];let length=0;
@@ -1827,10 +1830,10 @@ module.exports=async(req,res)=>{
     return res.status(200).send(data);
    }
    if(action==='admin-book-links'){
-    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BERSERK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_RPG_NOV2026||'{}'),...mangaDecLinks});
+    const map=({...JSON.parse(process.env.MBLITE_ADMIN_BOOK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BOOK_EXTRA||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_A||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_JOJO_MAP_B||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_BERSERK_MAP||'{}'),...JSON.parse(process.env.MBLITE_ADMIN_RPG_NOV2026||'{}'),...mangaDecLinks,...otherLinks});
     const links=Object.create(null);
     for(const [id,driveId] of Object.entries(map)){
-     if(!/^(?:t20|3det|pf2e|dnd|op|jojo|berserk|fu|cyberpunk|black-clover|bleach|dragon-ball|hunter-x-hunter)-[a-z0-9-]+$/.test(id)||typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))continue;
+     if((!Object.hasOwn(otherLinks,id)&&!/^(?:t20|3det|pf2e|dnd|op|jojo|berserk|fu|cyberpunk|black-clover|bleach|dragon-ball|hunter-x-hunter)-[a-z0-9-]+$/.test(id))||typeof driveId!=='string'||!/^[A-Za-z0-9_-]{10,200}$/.test(driveId))continue;
      links[id]={view:'https://drive.google.com/file/d/'+encodeURIComponent(driveId)+'/view',download:'https://drive.google.com/uc?export=download&id='+encodeURIComponent(driveId)};
     }
     return res.status(200).json({links});
